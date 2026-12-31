@@ -192,7 +192,14 @@ const $ = s => document.querySelector(s);
 const fill = (id, arr, fn) => $(id).innerHTML = arr.map(fn).join("");
 const list = a => "<ul>" + a.map(x => "<li>"+x+"</li>").join("") + "</ul>";
 const order = n => `<a class="btn discord" aria-label="Order ${n} on Discord">Order Now</a>`;
-const price = p => `<div class="price">₹${p}<small> /month</small></div>`;
+/* ===== WINTER + NEW YEAR SALE: change the % or the end date here (SALE_OFF = 0 stops it) ===== */
+const SALE_OFF = new Date() < new Date(2027, 0, 8) ? 20 : 0; // ends 8 January 2027
+const off = n => Math.round(n * (100 - SALE_OFF) / 100);
+const price = p => {
+  const n = Number(String(p).replace(/,/g, ""));
+  if (!SALE_OFF) return `<div class="price">₹${p}<small> /month</small></div>`;
+  return `<div><s style="color:var(--mut)">₹${p}</s> <span class="tag">${SALE_OFF}% OFF</span><div class="price">₹${off(n).toLocaleString("en-IN")}<small> /month</small></div></div>`;
+};
 
 fill("#serviceGrid", SERVICES, ([i,t,d,f,h]) => `<article class="card"><div class="ico" aria-hidden="true">${i}</div><h3>${t}</h3><p>${d}</p>${list(f)}<a class="btn ghost" href="${h}">View Plans</a></article>`);
 const inr = n => n.toLocaleString("en-IN");
@@ -293,6 +300,10 @@ if (NEW_YEAR) {
     };
     requestAnimationFrame(frame);
   }
+}
+if (SALE_OFF) {
+  $(".hero h1").insertAdjacentHTML("beforebegin", `<a href="#minecraft" style="display:block;width:fit-content;margin-bottom:22px;padding:12px 20px;border-radius:12px;background:var(--red);color:#080808;font:700 clamp(18px,5.5vw,28px)/1.3 var(--h);box-shadow:0 0 30px #ff202088">❄️ WINTER + NEW YEAR SALE<br>${SALE_OFF}% OFF on hosting plans</a>`);
+  document.querySelectorAll("#serviceGrid li, #featureGrid p").forEach(el => el.textContent = el.textContent.replace(/₹(30|200|400) a month/, (m, n) => `₹${off(+n)} a month`));
 }
 </script>
 </body>
